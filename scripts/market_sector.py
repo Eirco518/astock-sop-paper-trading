@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""市场层+板块层简报: 全市场宽度 + 板块持续性排名. 数据: astock-paper快照(TDX)+KHunter板块映射, 经SSH到部署机只读获取. 只读.
+"""市场层+板块层简报: 全市场宽度 + 板块持续性排名. 数据: 200.2 astock-paper快照(TDX)+KHunter板块映射. 只读.
 用法: python3 market_sector.py [关注代码...]"""
 import json, os, statistics, subprocess, sys
 from collections import defaultdict
@@ -77,7 +77,7 @@ def main():
         scored.append(dict(name=name, typ=typ, n=len(mem), m_chg=m_chg, up=up_ratio,
                            m5=m5, m20=m20, amt=s_amt, strong=n_strong, score=score, code=scode))
     scored.sort(key=lambda x: -x["score"])
-    print("【板块层·持续强】(分=今日中位+5日中位/2+上涨占比权重, 已滤垃圾板块)")
+    print("【板块层·持续强】(分=今日中位+5日中位/2+上涨占比权重, 已滤垃圾板块; 板块成交额为快照聚合代理, 非资金净流入)")
     for s in scored[:8]:
         print("  %s(%d只): 今日中位%+.2f%% 上涨占比%.0f%% 5日中位%+.2f%% 20日中位%+.2f%% 成交%.0f亿 强势%d只"
               % (s["name"], s["n"], s["m_chg"], s["up"] * 100, s["m5"], s["m20"], s["amt"], s["strong"]))
