@@ -79,6 +79,8 @@ python3 scripts/paper20k.py status
 
 ## 进展记录
 
+- 2026-12-18（KHunter 修复）：停无效采集——内置 moneyflow 采集经 shim 读本地表、缺日逐日空转重试，新增 `moneyflow.collect_enabled=false` 开关（初始化/每日更新两入口检查，资金流由东财补充层盘后 cron 写入），容器 CPU 11.9%→0.01%。补板块数据——`scripts/fill_sector_flow.py` 用本地 K 线+板块映射聚合填 sector_fund_flow（413 板块）/industry_fund_flow（109 行业），口径 `period='amount_proxy_1d'`：main_net_flow=板块成交额代理（非净流入）、net_flow_rate=成分涨跌中位，分档净流为 NULL 不编造；shim sector_daily 改本地优先（sidecar 全量计算曾卡住批量评分）。评分覆盖——K 线增量到当日（5201 只）、全策略选股 51 只落 stock_selection_record、五维评分覆盖选股+自选共 92 只（技术分非零 51 只，技术分=策略命中权重），行业/板块/分数/排名回填选股记录；主页热门板块/热门行业/我的金股与面板 KHunter 板块均已显示真实数据。工作日盘后流水线：15:45 K线→板块→选股→评分，16:15 同步面板。脚本在 KHunter 容器内运行：`scripts/update_kline_today.py`、`scripts/run_select.py`、`scripts/save_select.py`、`scripts/score_and_backfill.py`。
+
 - 2026-12-18（KHunter 板块）：面板选股页新增第四板块「KHunter猎手选股」（`/api/screen/khunter`）。实查 KHunter 选股记录为 0 条、五维评分仅覆盖 4 只（评分日 2026-12-11），板块如实显示空状态原因与评分表，不编造选股；数据由 `scripts/sync_khunter.py` 只读同步 JSON（工作日盘后），有选股记录时自动切换为选股表。
 
 - 2026-12-17（可转债模块）：东财在市转债清单 302 只落库（转股价/溢价率/评级/到期/强赎触发价，剩余规模 TDX 口径）；面板转债识别修复（沪11/深12市场、T+0、10张一手、无印花税/过户费、非清单拒绝、时段守卫）；历史溢价逐券抓取 887 只双低回测——面板费用假设下年化 +1.8%~3.8%、跑输等权基准 +6.8%、近三年转负，**只影子观察不进交易**，影子名单进盘前简报。详见 [docs/CB.md](docs/CB.md)。
